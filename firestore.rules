@@ -1,0 +1,159 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Security Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isHost() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'bhavya.panchal2458@gmail.com' ||
+        request.auth.token.email == 'bhavya.panchal2458@gamil.com'
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidBetaUser(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'photoURL', 'last_seen', 'device_os', 'app_version'])
+        && data.keys().hasOnly(['uid', 'email', 'name', 'photoURL', 'last_seen', 'device_os', 'app_version'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.email == request.auth.token.email
+        && data.name is string && data.name.size() <= 120
+        && data.photoURL is string && data.photoURL.size() <= 1024
+        && data.last_seen is timestamp && data.last_seen == request.time
+        && data.device_os is string && data.device_os.size() <= 64
+        && data.app_version is string && data.app_version.size() <= 32;
+    }
+
+    function isValidBugLogs(logs) {
+      return logs is list
+        && logs.size() <= 20
+        && (logs.size() == 0 || (logs[0] is string && logs[0].size() <= 300));
+    }
+
+    function isValidFeedbackReport(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'name', 'type', 'message',
+          'active_mode', 'active_tab', 'device_os', 'app_version',
+          'bug_logs', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'email', 'name', 'type', 'message',
+          'active_mode', 'active_tab', 'device_os', 'app_version',
+          'bug_logs', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.name is string && data.name.size() <= 120
+        && data.type in ['bug', 'suggestion']
+        && data.message is string && data.message.size() >= 3 && data.message.size() <= 2000
+        && data.active_mode in ['music', 'video']
+        && data.active_tab is string && data.active_tab.size() >= 1 && data.active_tab.size() <= 40
+        && data.device_os is string && data.device_os.size() <= 64
+        && data.app_version is string && data.app_version.size() <= 32
+        && isValidBugLogs(data.bug_logs)
+        && data.status in ['open', 'fixed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBroadcastBanner(data) {
+      return data.keys().hasAll(['text', 'active', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['text', 'active', 'updatedBy', 'updatedAt'])
+        && data.text is string && data.text.size() <= 240
+        && data.active is bool
+        && data.updatedBy is string && data.updatedBy.size() >= 3 && data.updatedBy.size() <= 254
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // --- Collection: beta_users ---
+    match /beta_users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isHost());
+      allow list: if isHost();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidBetaUser(incoming(), userId);
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidBetaUser(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'photoURL', 'last_seen', 'device_os', 'app_version']);
+      allow delete: if isHost() && isValidId(userId);
+    }
+
+    // --- Collection: feedback_reports ---
+    match /feedback_reports/{reportId} {
+      allow get: if isVerifiedUser()
+        && isValidId(reportId)
+        && (existing().uid == request.auth.uid || isHost());
+      allow list: if isVerifiedUser()
+        && (isHost() || resource.data.uid == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidFeedbackReport(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isHost()
+        && isValidId(reportId)
+        && isValidFeedbackReport(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isHost() && isValidId(reportId);
+    }
+
+    // --- Collection: app_meta (Broadcast Banner) ---
+    match /app_meta/{docId} {
+      allow get: if isValidId(docId) && docId == 'banner';
+      allow list: if false;
+      allow create: if isHost()
+        && isValidId(docId)
+        && docId == 'banner'
+        && isValidBroadcastBanner(incoming());
+      allow update: if isHost()
+        && isValidId(docId)
+        && docId == 'banner'
+        && isValidBroadcastBanner(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'active', 'updatedBy', 'updatedAt']);
+      allow delete: if isHost() && isValidId(docId) && docId == 'banner';
+    }
+  }
+}

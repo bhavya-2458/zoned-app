@@ -1,0 +1,733 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0B0B0D;
+  --card: #141417;
+  --pill: #1C1C20;
+  --hairline: rgba(255, 255, 255, 0.09);
+  --sub: #9A9AA2;
+  --accent: #7B1E30;
+  --accent-hi: #C2465C;
+  --accent-tint: rgba(123, 30, 48, 0.28);
+  --surface: var(--card);
+  --surface-solid: var(--card);
+  --surface-2: var(--pill);
+  --surface-elevated: #222227;
+  --border: var(--hairline);
+  --text: #F7EFF1;
+  --text-muted: var(--sub);
+  --dyn: #7B1E30;
+  --dyn-bright: #C2465C;
+  --mode-dur: 420ms;
+}
+
+/* Dark Mode + True AMOLED Black (ambient overlays still layer cleanly over #000000) */
+body.amoled {
+  --bg: #000000;
+  --card: #0A0A0C;
+  --pill: #141416;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --surface: var(--card);
+  --surface-solid: var(--card);
+  --surface-2: var(--pill);
+  --surface-elevated: #1A1A1E;
+  --border: var(--hairline);
+  --text: #F4F4F5;
+  --text-muted: #A1A1AA;
+}
+
+body.mode-video {
+  --accent: #6E354B;
+  --accent-hi: #B86B89;
+  --accent-tint: rgba(110, 53, 75, 0.28);
+}
+
+/* Flat Matte Editorial Light Mode (richer warm rose-blush canvas + harmonious rose-crimson accents) */
+body.light,
+body.theme-light {
+  --bg: #EFE5E8;
+  --card: #E4D5DA;
+  --pill: #D7C4CB;
+  --hairline: rgba(42, 14, 21, 0.12);
+  --sub: #63444D;
+  --accent: #A4354C;
+  --accent-hi: #BA475F;
+  --accent-tint: #E5CFD6;
+  --surface: var(--card);
+  --surface-solid: var(--card);
+  --surface-2: var(--pill);
+  --surface-elevated: #EAE0E3;
+  --border: var(--hairline);
+  --text: #240A10;
+  --text-muted: var(--sub);
+}
+
+/* Light Mode + Pure White (ambient overlays still layer cleanly over #FFFFFF) */
+body.light.amoled,
+body.theme-light.amoled {
+  --bg: #FFFFFF;
+  --card: #F6F2F4;
+  --pill: #EDE5E8;
+  --hairline: rgba(42, 14, 21, 0.09);
+  --surface: var(--card);
+  --surface-solid: var(--card);
+  --surface-2: var(--pill);
+  --surface-elevated: #F2ECEE;
+  --border: var(--hairline);
+}
+
+body.light.mode-video,
+body.theme-light.mode-video {
+  --accent: #8A4A63;
+  --accent-hi: #A25D78;
+  --accent-tint: #E6D8DF;
+  --hairline: rgba(110, 53, 75, 0.14);
+  --border: var(--hairline);
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  position: relative;
+  z-index: 0;
+  min-height: 100vh;
+}
+
+/* Termux Layered Ambient Overlay (sits cleanly behind #root; never canceled by AMOLED or Pure White) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--bg);
+  transition: background 280ms ease;
+}
+
+body.bg-burgundy::before {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(123, 30, 48, 0.44) 0%, transparent 58%),
+    radial-gradient(circle at 86% 32%, rgba(110, 53, 75, 0.28) 0%, transparent 62%),
+    radial-gradient(circle at 50% 100%, rgba(70, 20, 34, 0.34) 0%, transparent 58%),
+    var(--bg);
+}
+
+body.light.bg-burgundy::before,
+body.theme-light.bg-burgundy::before {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(164, 53, 76, 0.25) 0%, transparent 60%),
+    radial-gradient(circle at 86% 32%, rgba(186, 71, 95, 0.15) 0%, transparent 64%),
+    var(--bg);
+}
+
+body.bg-dynamic::before,
+body.bg-pinned::before {
+  background:
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--dyn-bright) 78%, var(--bg)) 0%, transparent 62%),
+    radial-gradient(circle at 86% 36%, color-mix(in srgb, var(--dyn) 66%, var(--bg)) 0%, transparent 68%),
+    var(--bg);
+}
+
+body.light.bg-dynamic::before,
+body.light.bg-pinned::before,
+body.theme-light.bg-dynamic::before,
+body.theme-light.bg-pinned::before {
+  background:
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--dyn-bright) 28%, var(--bg)) 0%, transparent 62%),
+    radial-gradient(circle at 86% 36%, color-mix(in srgb, var(--dyn) 18%, var(--bg)) 0%, transparent 68%),
+    var(--bg);
+}
+
+/* Signature Upright Display Typography for Zoned (Cormorant Upright — crisp, upright, un-slashed Z) */
+.font-zoned-brand,
+.zoned-wordmark {
+  font-family: "Cormorant Upright", Georgia, serif;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.font-zoned-heading,
+.zoned-heading {
+  font-family: "Cormorant Upright", Georgia, serif;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+
+.font-mono-num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hide native browser search cancel 'x' so only our clean custom clear button shows */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+/* Matte Surfaces — zero gloss, zero shine, zero gold */
+.z-surface {
+  background-color: var(--card);
+  border: 1px solid var(--hairline);
+}
+
+.z-surface-2 {
+  background-color: var(--pill);
+  border: 1px solid var(--hairline);
+}
+
+.font-editorial-peak,
+.font-termux-serif {
+  font-family: "Cormorant Upright", "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Fullscreen Modal / Now Playing Ambient Wash Mirror (tracks active Termux layered background settings) */
+.z-player-backdrop {
+  background: var(--bg);
+}
+
+body.bg-burgundy .z-player-backdrop {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(123, 30, 48, 0.44) 0%, transparent 58%),
+    radial-gradient(circle at 86% 32%, rgba(110, 53, 75, 0.28) 0%, transparent 62%),
+    radial-gradient(circle at 50% 100%, rgba(70, 20, 34, 0.34) 0%, transparent 58%),
+    var(--bg);
+}
+
+body.light.bg-burgundy .z-player-backdrop,
+body.theme-light.bg-burgundy .z-player-backdrop {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(164, 53, 76, 0.25) 0%, transparent 60%),
+    radial-gradient(circle at 86% 32%, rgba(186, 71, 95, 0.15) 0%, transparent 64%),
+    var(--bg);
+}
+
+body.bg-dynamic .z-player-backdrop,
+body.bg-pinned .z-player-backdrop {
+  background:
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--dyn-bright) 78%, var(--bg)) 0%, transparent 62%),
+    radial-gradient(circle at 86% 36%, color-mix(in srgb, var(--dyn) 66%, var(--bg)) 0%, transparent 68%),
+    var(--bg);
+}
+
+body.light.bg-dynamic .z-player-backdrop,
+body.light.bg-pinned .z-player-backdrop,
+body.theme-light.bg-dynamic .z-player-backdrop,
+body.theme-light.bg-pinned .z-player-backdrop {
+  background:
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--dyn-bright) 28%, var(--bg)) 0%, transparent 62%),
+    radial-gradient(circle at 86% 36%, color-mix(in srgb, var(--dyn) 18%, var(--bg)) 0%, transparent 68%),
+    var(--bg);
+}
+
+/* Harmonize Dark Mode card tokens cleanly with --card / --pill (no unwanted maroon bleed when Burgundy is OFF) */
+body:not(.light):not(.theme-light) [class*="bg-[#111114]"]:not(.keep-neutral),
+body:not(.light):not(.theme-light) [class*="bg-[#111115]"]:not(.keep-neutral),
+body:not(.light):not(.theme-light) [class*="bg-[#121216]"]:not(.keep-neutral) {
+  background-color: var(--card);
+  border-color: var(--hairline);
+}
+
+body:not(.light):not(.theme-light) [class*="bg-[#16161B]"]:not(.keep-neutral),
+body:not(.light):not(.theme-light) [class*="bg-[#16161A]"]:not(.keep-neutral),
+body:not(.light):not(.theme-light) [class*="bg-[#15151A]"]:not(.keep-neutral) {
+  background-color: var(--pill);
+  border-color: var(--hairline);
+}
+
+/* Slow, subtle low-contrast ambient mesh drift for Now Playing & Lyrics */
+@keyframes zonedMeshDrift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, 2.5%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+}
+
+.z-mesh-layer {
+  background:
+    radial-gradient(48% 38% at 18% 22%, color-mix(in srgb, var(--dyn-bright, var(--accent-hi)) 28%, transparent), transparent 72%),
+    radial-gradient(44% 36% at 84% 72%, color-mix(in srgb, var(--dyn, var(--accent)) 24%, transparent), transparent 72%),
+    radial-gradient(36% 30% at 52% 48%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 76%);
+  animation: zonedMeshDrift 24s ease-in-out infinite;
+  will-change: transform;
+}
+
+body.light .z-mesh-layer,
+body.theme-light .z-mesh-layer {
+  background:
+    radial-gradient(50% 40% at 18% 22%, color-mix(in srgb, var(--dyn-bright, var(--accent)) 14%, transparent), transparent 72%),
+    radial-gradient(46% 38% at 84% 72%, color-mix(in srgb, var(--dyn, var(--accent-hi)) 10%, transparent), transparent 72%),
+    radial-gradient(36% 32% at 52% 48%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 76%);
+}
+
+/* Light Mode semantic utility harmonization (excludes .keep-dark media canvases & overlays) */
+body.light,
+body.theme-light {
+  color: #240A10;
+}
+
+body.theme-light :not(.keep-dark):not(.keep-dark *) .text-white,
+body.theme-light .text-white:not(.keep-dark):not(.keep-dark *),
+body.theme-light .text-zinc-50:not(.keep-dark):not(.keep-dark *),
+body.theme-light .zoned-header-wordmark:not(.keep-dark):not(.keep-dark *) {
+  color: #240A10;
+}
+
+body.theme-light .text-zinc-100:not(.keep-dark):not(.keep-dark *),
+body.theme-light .text-zinc-200:not(.keep-dark):not(.keep-dark *) {
+  color: #240A10;
+}
+
+body.theme-light .text-zinc-300:not(.keep-dark):not(.keep-dark *) {
+  color: #46232C;
+}
+
+body.theme-light .text-zinc-400:not(.keep-dark):not(.keep-dark *),
+body.theme-light .text-zinc-500:not(.keep-dark):not(.keep-dark *) {
+  color: var(--sub);
+}
+
+/* Prevent hover:text-white from turning labels invisible on light surfaces */
+body.theme-light [class*="hover:text-white"]:hover:not(.keep-dark):not(.keep-dark *):not(.z-accent-btn) {
+  color: #240A10 !important;
+}
+
+/* Harmonious mid-tone rose-crimson accent ink in Light Mode (#A4354C) */
+body.theme-light .text-\[\#C2465C\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .text-\[\#D46077\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .text-\[\#E37C8F\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .text-\[\#E48A9D\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .text-\[\#F4C4CF\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .text-\[\#F4D3DA\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .text-\[\#7A182B\]:not(.keep-dark):not(.keep-dark *) {
+  color: #A4354C;
+}
+
+/* Harmonious mid-tone rose-crimson primary buttons & active tabs in Light Mode */
+body.theme-light .bg-\[\#7A182B\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-\[\#7B1E30\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-\[\#93263B\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-\[\#8E2438\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-\[\#4B1420\]:not(.keep-dark):not(.keep-dark *) {
+  background-color: #A4354C !important;
+}
+
+body.theme-light .hover\:bg-\[\#93263B\]:hover:not(.keep-dark):not(.keep-dark *),
+body.theme-light .hover\:bg-\[\#8E2438\]:hover:not(.keep-dark):not(.keep-dark *),
+body.theme-light .hover\:bg-\[\#7B1E30\]:hover:not(.keep-dark):not(.keep-dark *) {
+  background-color: #BA475F !important;
+}
+
+/* Keep cream text crisp inside solid accent buttons in Light Mode */
+body.theme-light button[style*="background-color: var(--accent)"],
+body.theme-light button[style*="background-color: var(--accent)"] *,
+body.theme-light .bg-\[\#A8384F\],
+body.theme-light .bg-\[\#A8384F\] *,
+body.theme-light .bg-\[\#B5435A\],
+body.theme-light .bg-\[\#B5435A\] *,
+body.theme-light .bg-\[\#7A182B\],
+body.theme-light .bg-\[\#7A182B\] *,
+body.theme-light .bg-\[\#7B1E30\],
+body.theme-light .bg-\[\#7B1E30\] *,
+body.theme-light .bg-\[\#93263B\],
+body.theme-light .bg-\[\#93263B\] *,
+body.theme-light .bg-\[\#8E2438\],
+body.theme-light .bg-\[\#8E2438\] *,
+body.theme-light .bg-\[\#6E354B\],
+body.theme-light .bg-\[\#6E354B\] *,
+body.theme-light .bg-\[\#82415A\],
+body.theme-light .bg-\[\#82415A\] *,
+body.theme-light .bg-\[\#4B1420\],
+body.theme-light .bg-\[\#4B1420\] *,
+body.theme-light .z-accent-btn,
+body.theme-light .z-accent-btn * {
+  color: #FBF5F7 !important;
+}
+
+/* Canvas-level dark surfaces -> var(--bg) (#F3EEF0 or #FFFFFF Pure White) */
+body.theme-light [class*="bg-[#0"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-black:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-zinc-950:not(.keep-dark):not(.keep-dark *) {
+  background-color: var(--bg) !important;
+}
+
+/* Semi-transparent black scrims on cards/buttons (exclude modal backdrops & keep-dark) */
+body.theme-light button[class*="bg-black/"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light a[class*="bg-black/"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light span[class*="bg-black/"]:not(.keep-dark):not(.keep-dark *) {
+  background-color: var(--pill) !important;
+  color: #240A10 !important;
+}
+
+/* Primary card & modal surfaces -> var(--card) (#E9E2E5 or #F7F5F6 Pure White) */
+body.theme-light [class*="bg-[#10"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#11"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#12"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#13"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#14"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#15"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-zinc-900:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-zinc-900/"]:not(.keep-dark):not(.keep-dark *) {
+  background-color: var(--card) !important;
+}
+
+/* Elevated controls, buttons, pills & inner tiles -> var(--pill) (#DFD5D9 or #EFEBED Pure White) */
+body.theme-light [class*="bg-[#16"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#17"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#18"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#19"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#1A"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#1B"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#1C"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#1D"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#1E"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#1F"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#2"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-zinc-800:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-zinc-800/"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-zinc-700:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-white\/5:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-white\/\[0\.04\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-white\/\[0\.06\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-white\/\[0\.08\]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-white\/10:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-white\/15:not(.keep-dark):not(.keep-dark *),
+body.theme-light .bg-white\/20:not(.keep-dark):not(.keep-dark *) {
+  background-color: var(--pill) !important;
+}
+
+/* Hover states on light matte buttons stay crisp instead of flashing pure white */
+body.theme-light [class*="hover:bg-white/"]:hover:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="hover:bg-[#2"]:hover:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="hover:bg-[#1"]:hover:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="hover:bg-zinc-"]:hover:not(.keep-dark):not(.keep-dark *) {
+  background-color: #D8CAD0 !important;
+}
+
+/* Soft tinted accent badges in Light Mode -> matte blush tint */
+body.theme-light [class*="bg-[#1D1115"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#161114"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#181215"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#1C1419"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#1E1418"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#1F171A"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#2B0E17"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#38121E"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#7B1E30]/"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="bg-[#6E354B]/"]:not(.keep-dark):not(.keep-dark *) {
+  background-color: var(--accent-tint) !important;
+}
+
+/* Keep solid toggle switch track off-state legible */
+body.theme-light button[role="switch"][aria-checked="false"] {
+  background-color: #CFC0C6 !important;
+}
+
+/* Hairline borders & dividers in Light Mode */
+body.theme-light [class*="border-white/"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light [class*="border-[rgba(255,255,255"]:not(.keep-dark):not(.keep-dark *),
+body.theme-light .border-zinc-800:not(.keep-dark):not(.keep-dark *),
+body.theme-light .border-zinc-700:not(.keep-dark):not(.keep-dark *) {
+  border-color: var(--hairline) !important;
+}
+
+body.theme-light [class*="divide-[rgba(255,255,255"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--hairline) !important;
+}
+
+body.theme-light input[type="range"].z-range {
+  background: rgba(164, 53, 76, 0.22);
+}
+
+body.theme-light input[type="range"].z-range::-webkit-slider-thumb {
+  background: #A4354C;
+  border-color: var(--bg);
+}
+
+/* Clean hidden horizontal scrollbar for editorial shelves */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Random-Staggered Horizontal Tile Slide for Music <-> Video Mode Switch */
+@keyframes zonedSlideOutLeft {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-44px, 0, 0);
+  }
+}
+
+@keyframes zonedSlideInRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(44px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.z-tile-out,
+.stagger-slide-out [data-stagger-tile],
+.stagger-slide-out > div > section,
+.stagger-slide-out > div > header {
+  animation: zonedSlideOutLeft var(--tile-dur, var(--mode-dur, 280ms)) cubic-bezier(0.22, 1, 0.36, 1) var(--tile-delay, 0ms) forwards;
+  will-change: transform, opacity;
+}
+
+.z-tile-in,
+.stagger-slide-in [data-stagger-tile],
+.stagger-slide-in > div > section,
+.stagger-slide-in > div > header {
+  animation: zonedSlideInRight var(--tile-dur, var(--mode-dur, 280ms)) cubic-bezier(0.22, 1, 0.36, 1) var(--tile-delay, 0ms) both;
+  will-change: transform, opacity;
+}
+
+/* Exact Termux Pop-Up-and-Settle Keyframe: translateY(18px) scale(0.84) -> overshoot translateY(-4px) scale(1.04) -> settle onto organic resting tilt */
+@keyframes zonedWordPopSpring {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.84) rotate(var(--word-rest-tilt, 0deg));
+  }
+  62% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.04) rotate(var(--word-rest-tilt, 0deg));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(var(--word-rest-tilt, 0deg));
+  }
+}
+
+@keyframes zonedPipJump {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) rotate(var(--word-rest-tilt, 0deg));
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(0, -6px, 0) rotate(var(--word-rest-tilt, 0deg));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(var(--word-rest-tilt, 0deg));
+  }
+}
+
+@keyframes zonedPipBounce {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.72) rotate(var(--word-rest-tilt, 0deg));
+  }
+  54% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.14) rotate(var(--word-rest-tilt, 0deg));
+  }
+  78% {
+    opacity: 1;
+    transform: translate3d(0, 1px, 0) scale(0.97) rotate(var(--word-rest-tilt, 0deg));
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(var(--word-rest-tilt, 0deg));
+  }
+}
+
+@keyframes zonedPipSpotlight {
+  0% {
+    opacity: 0.25;
+    clip-path: inset(0 100% 0 0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Flow Bg: Motion — clearly visible slow Ken Burns zoom + gentle pan */
+@keyframes zonedKenBurns {
+  0% {
+    transform: scale(1.02) translate3d(-2%, -1.5%, 0);
+  }
+  33% {
+    transform: scale(1.14) translate3d(2.4%, -1.8%, 0);
+  }
+  66% {
+    transform: scale(1.1) translate3d(-1.8%, 2.2%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(-2%, -1.5%, 0);
+  }
+}
+
+.z-ken-burns {
+  animation: zonedKenBurns 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Flow Bg: Dynamic Color — 60fps GPU-composited moving radial waves (pure transform/opacity, zero blur or background-position repaints) */
+@keyframes zonedDynamicWaveA {
+  0% {
+    transform: translate3d(-14%, -10%, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(16%, 12%, 0) scale(1.16);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(-14%, -10%, 0) scale(1);
+    opacity: 0.78;
+  }
+}
+
+@keyframes zonedDynamicWaveB {
+  0% {
+    transform: translate3d(15%, 14%, 0) scale(1.08);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(-14%, -12%, 0) scale(0.96);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(15%, 14%, 0) scale(1.08);
+    opacity: 0.72;
+  }
+}
+
+@keyframes zonedDynamicShine {
+  0% {
+    transform: translate3d(-10%, 10%, 0) scale(0.95);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(12%, -12%, 0) scale(1.14);
+    opacity: 0.68;
+  }
+  100% {
+    transform: translate3d(-10%, 10%, 0) scale(0.95);
+    opacity: 0.42;
+  }
+}
+
+.z-dynamic-wave-a {
+  will-change: transform, opacity;
+  animation: zonedDynamicWaveA 13s ease-in-out infinite;
+}
+
+.z-dynamic-wave-b {
+  will-change: transform, opacity;
+  animation: zonedDynamicWaveB 16s ease-in-out infinite;
+}
+
+.z-dynamic-shine {
+  will-change: transform, opacity;
+  animation: zonedDynamicShine 11s ease-in-out infinite;
+}
+
+.lyric-word-token {
+  display: inline-block;
+  transform: rotate(var(--word-rest-tilt, 0deg));
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}
+
+.lyric-word-hidden {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(0.84) rotate(var(--word-rest-tilt, 0deg));
+  pointer-events: none;
+}
+
+.lyric-word-revealed {
+  animation: zonedWordPopSpring 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pip-anim-jump.lyric-word-revealed {
+  animation: zonedPipJump 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pip-anim-bounce.lyric-word-revealed {
+  animation: zonedPipBounce 440ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.pip-anim-spotlight.lyric-word-revealed {
+  animation: zonedPipSpotlight 320ms cubic-bezier(0.25, 0.9, 0.3, 1) both;
+}
+
+.lyric-line-row {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, color 220ms ease;
+}
+
+/* Double-tap heart / star burst for Flow */
+@keyframes heartBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+    opacity: 0.95;
+  }
+  55% {
+    transform: translate(-50%, -50%) scale(1.22);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -62%) scale(1.38);
+    opacity: 0;
+  }
+}
+
+.z-heart-burst {
+  animation: heartBurst 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Custom thin range input */
+input[type="range"].z-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  height: 4px;
+  outline: none;
+}
+
+input[type="range"].z-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid var(--accent-hi);
+  cursor: pointer;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}

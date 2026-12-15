@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "BetaUser": {
+      "title": "BetaUser",
+      "description": "Silent beta check-in record for a signed-in Google user (contains zero private media titles).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "last_seen": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "device_os": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "app_version": {
+          "type": "string",
+          "maxLength": 32
+        }
+      },
+      "required": ["uid", "email", "name", "photoURL", "last_seen", "device_os", "app_version"]
+    },
+    "FeedbackReport": {
+      "title": "FeedbackReport",
+      "description": "Bug report or feature suggestion submitted by a beta tester with runtime context.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "type": {
+          "type": "string",
+          "enum": ["bug", "suggestion"]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 2000
+        },
+        "active_mode": {
+          "type": "string",
+          "enum": ["music", "video"]
+        },
+        "active_tab": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "device_os": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "app_version": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "bug_logs": {
+          "type": "array",
+          "description": "Up to 20 recent runtime log entries."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "fixed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "name",
+        "type",
+        "message",
+        "active_mode",
+        "active_tab",
+        "device_os",
+        "app_version",
+        "bug_logs",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BroadcastBanner": {
+      "title": "BroadcastBanner",
+      "description": "Single-line matte update announcement published by the host.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["text", "active", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/beta_users/{userId}": {
+      "schema": { "$ref": "#/entities/BetaUser" },
+      "description": "Active beta testers check-in profiles, readable only by owner or host."
+    },
+    "/feedback_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/FeedbackReport" },
+      "description": "Beta tester bug reports and suggestions, writable by verified users and managed by host."
+    },
+    "/app_meta/{docId}": {
+      "schema": { "$ref": "#/entities/BroadcastBanner" },
+      "description": "Global single-line broadcast banner at app_meta/banner, managed exclusively by host."
+    }
+  }
+}

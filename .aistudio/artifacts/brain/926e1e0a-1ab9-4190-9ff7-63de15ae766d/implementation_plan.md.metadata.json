@@ -1,0 +1,6 @@
+{
+  "summary": "Plan to fix Zoned's dev server startup reliability and eliminate the Vite WebSocket connection error in the preview environment by explicitly disabling HMR WebSockets in Vite middleware mode, disabling dev-mode PWA service worker overhead (while keeping full production PWA support), and hardening server startup and verification.",
+  "updatedAt": "2026-12-10T14:30:29.836493487Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

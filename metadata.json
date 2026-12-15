@@ -1,0 +1,6 @@
+{
+  "name": "Zoned",
+  "description": "Offline-first hybrid Music and Video Player PWA with Bring-Your-Own-Drive streaming, Termux local bridge, synced lyrics, World Charts, and Flip discovery.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
